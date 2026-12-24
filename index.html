@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="سيستم السوبر ماركت">
+  <title>سيستم السوبر ماركت</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>سيستم السوبر ماركت</h1>
+      <p>الموردين والمديونيات والخزنة</p>
+    </div>
+    <span id="netStatus" class="pill">جارٍ التحقق…</span>
+  </header>
+
+  <main>
+    <section id="tab-dashboard" class="tab active">
+      <div class="cards">
+        <article class="card danger"><span>علينا للموردين</span><strong id="dashSuppliers">0 ج.م</strong></article>
+        <article class="card warn"><span>مديونيات العملاء لينا</span><strong id="dashCustomers">0 ج.م</strong></article>
+        <article class="card ok"><span>رصيد الخزنة</span><strong id="dashCash">0 ج.م</strong></article>
+        <article class="card"><span>داخل النهارده</span><strong id="dashTodayIn">0 ج.م</strong></article>
+        <article class="card"><span>طالع النهارده</span><strong id="dashTodayOut">0 ج.م</strong></article>
+        <article class="card"><span>قيمة المخزون بسعر الشراء</span><strong id="dashStock">0 ج.م</strong></article>
+      </div>
+
+      <div class="panel">
+        <h2>آخر الحركات</h2>
+        <div id="recentActivity" class="list empty">لسه مفيش حركات. ابدأ بإضافة مورد أو عميل.</div>
+      </div>
+
+      <div class="panel">
+        <h2>النسخ الاحتياطي والبيانات</h2>
+        <p class="muted">البيانات بتتحفظ على الجهاز ده بس. اعمل نسخة احتياطية بانتظام واحفظها في مكان آمن.</p>
+        <div class="actions">
+          <button id="exportBtn" class="btn primary" type="button">تنزيل نسخة احتياطية JSON</button>
+          <label class="btn" for="importFile">استيراد نسخة احتياطية</label>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+          <button id="demoBtn" class="btn" type="button">تحميل بيانات تجريبية (اختياري)</button>
+          <button id="clearBtn" class="btn danger-btn" type="button">مسح كل البيانات</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-suppliers" class="tab">
+      <div class="panel">
+        <h2 id="supplierFormTitle">إضافة مورد</h2>
+        <form id="supplierForm" class="form">
+          <input type="hidden" id="supplierId">
+          <label>اسم المورد<input id="supplierName" required autocomplete="off"></label>
+          <label>رقم التليفون<input id="supplierPhone" inputmode="tel" autocomplete="off"></label>
+          <label>المبلغ اللي علينا له دلوقتي (ج.م)<input id="supplierBalance" type="number" min="0" step="0.01" value="0"></label>
+          <div class="actions">
+            <button class="btn primary" type="submit">حفظ المورد</button>
+            <button class="btn ghost" id="supplierCancel" type="button">إلغاء التعديل</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>الموردين</h2>
+        <input id="supplierSearch" class="search" placeholder="دوّر باسم المورد أو التليفون">
+        <div id="supplierList" class="list"></div>
+      </div>
+      <div class="panel" id="supplierStatementPanel" hidden>
+        <h2 id="supplierStatementTitle">كشف حساب مورد</h2>
+        <div id="supplierStatement" class="list"></div>
+      </div>
+    </section>
+
+    <section id="tab-customers" class="tab">
+      <div class="panel">
+        <h2 id="customerFormTitle">إضافة عميل</h2>
+        <form id="customerForm" class="form">
+          <input type="hidden" id="customerId">
+          <label>اسم العميل<input id="customerName" required autocomplete="off"></label>
+          <label>رقم التليفون<input id="customerPhone" inputmode="tel" autocomplete="off"></label>
+          <label>المديونية اللي عليه دلوقتي (ج.م)<input id="customerBalance" type="number" min="0" step="0.01" value="0"></label>
+          <div class="actions">
+            <button class="btn primary" type="submit">حفظ العميل</button>
+            <button class="btn ghost" id="customerCancel" type="button">إلغاء التعديل</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>العملاء والمديونيات</h2>
+        <input id="customerSearch" class="search" placeholder="دوّر باسم العميل أو التليفون">
+        <div id="customerList" class="list"></div>
+      </div>
+      <div class="panel" id="customerStatementPanel" hidden>
+        <h2 id="customerStatementTitle">كشف حساب عميل</h2>
+        <div id="customerStatement" class="list"></div>
+      </div>
+    </section>
+
+    <section id="tab-cash" class="tab">
+      <div class="panel">
+        <h2>حركة خزنة</h2>
+        <form id="cashForm" class="form">
+          <label>النوع
+            <select id="cashType"><option value="in">داخل</option><option value="out">طالع</option></select>
+          </label>
+          <label>المبلغ (ج.م)<input id="cashAmount" type="number" min="0.01" step="0.01" required></label>
+          <label>ملحوظة<input id="cashNote" placeholder="مثال: مصروفات، إيداع، سحب"></label>
+          <button class="btn primary" type="submit">تسجيل الحركة</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>حركات الخزنة</h2>
+        <div id="cashList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="tab-products" class="tab">
+      <div class="panel">
+        <h2 id="productFormTitle">إضافة منتج</h2>
+        <form id="productForm" class="form">
+          <input type="hidden" id="productId">
+          <label>اسم المنتج<input id="productName" required autocomplete="off"></label>
+          <label>الباركود<input id="productBarcode" inputmode="numeric" autocomplete="off"></label>
+          <label>سعر الشراء (ج.م)<input id="productBuy" type="number" min="0" step="0.01" value="0"></label>
+          <label>سعر البيع (ج.م)<input id="productSell" type="number" min="0" step="0.01" value="0"></label>
+          <label>الكمية الموجودة<input id="productQty" type="number" min="0" step="1" value="0"></label>
+          <div class="actions">
+            <button class="btn primary" type="submit">حفظ المنتج</button>
+            <button class="btn ghost" id="productCancel" type="button">إلغاء التعديل</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>المنتجات والمخزون</h2>
+        <input id="productSearch" class="search" placeholder="دوّر بالاسم أو الباركود">
+        <div id="productList" class="list"></div>
+      </div>
+      <div class="panel">
+        <h2>حركات المخزون</h2>
+        <div id="movementList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="tab-cashier" class="tab">
+      <div class="panel">
+        <h2>الكاشير ومسح الباركود</h2>
+        <p class="muted">امسح بالكاميرا لو متاحة، أو اكتب الباركود أو اسم المنتج يدوي. الكاميرا محتاجة إذن المتصفح، وغالباً لازم الصفحة تكون على HTTPS.</p>
+        <div class="actions">
+          <button id="startScanBtn" class="btn primary" type="button">تشغيل الكاميرا للمسح</button>
+          <button id="stopScanBtn" class="btn" type="button" disabled>إيقاف الكاميرا</button>
+        </div>
+        <video id="scanVideo" playsinline muted hidden></video>
+        <p id="scanStatus" class="muted" role="status"></p>
+        <form id="cashierForm" class="form">
+          <label>الباركود أو اسم المنتج<input id="cashierQuery" required autocomplete="off" placeholder="مثال: 6221001000017 أو سكر"></label>
+          <label>كام قطعة؟<input id="cashierQty" type="number" min="1" step="1" value="1" required></label>
+          <label>العملية
+            <select id="cashierAction">
+              <option value="sell">بيع (خروج من المخزون + داخل خزنة)</option>
+              <option value="receive">استلام (دخول مخزون)</option>
+            </select>
+          </label>
+          <button class="btn primary" type="submit">تنفيذ العملية</button>
+        </form>
+        <div id="cashierResult" class="result" role="status"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="أقسام السيستم">
+    <button data-tab="dashboard" class="active" type="button">الرئيسية</button>
+    <button data-tab="suppliers" type="button">الموردين</button>
+    <button data-tab="customers" type="button">المديونيات</button>
+    <button data-tab="cash" type="button">الخزنة</button>
+    <button data-tab="products" type="button">المنتجات</button>
+    <button data-tab="cashier" type="button">الكاشير</button>
+  </nav>
+
+  <dialog id="amountDialog">
+    <form method="dialog" id="amountForm" class="form">
+      <h2 id="amountTitle">تسجيل مبلغ</h2>
+      <label>المبلغ (ج.م)<input id="amountValue" type="number" min="0.01" step="0.01" required></label>
+      <label>ملحوظة<input id="amountNote" autocomplete="off"></label>
+      <label class="check"><input id="amountCash" type="checkbox" checked> تسجيلها في الخزنة كمان</label>
+      <div class="actions">
+        <button class="btn primary" id="amountSubmit" value="ok" type="submit">تأكيد</button>
+        <button class="btn ghost" value="cancel" formnovalidate type="submit">إلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
