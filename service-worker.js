@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "supermarket-system-v4";
+const CACHE_NAME = "supermarket-system-v5";
 const APP_SHELL = [
   ".",
   "index.html",

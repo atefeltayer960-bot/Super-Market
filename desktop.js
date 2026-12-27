@@ -74,9 +74,39 @@ $("cartBox").addEventListener("click", (e) => {
   if (e.target.id === "payBtn") pay();
   if (e.target.dataset.del !== undefined) { cart.splice(Number(e.target.dataset.del), 1); drawCart(); }
 });
-// في صفحة المنتجات: Enter من قارئ الباركود ينقل لخانة الاسم
+// صفحة المنتجات: إضافة سريعة بالقارئ
+$("productForm").insertAdjacentHTML("beforeend", '<p id="productHint" class="result" role="status"></p>');
+let autoFilled = false;
+function lookupBarcode() {
+  const code = $("productBarcode").value.trim();
+  const p = code && state.products.find((x) => x.barcode === code);
+  if (p) {
+    $("productId").value = p.id;
+    $("productName").value = p.name;
+    $("productBuy").value = p.buy;
+    $("productSell").value = p.sell;
+    $("productQty").value = p.qty;
+    autoFilled = true;
+    $("productHint").textContent = `المنتج متسجل: ${p.name}. عدّل ودوس حفظ.`;
+  } else if (autoFilled) {
+    $("productForm").reset();
+    $("productId").value = "";
+    $("productBarcode").value = code;
+    autoFilled = false;
+    $("productHint").textContent = "";
+  }
+}
+$("productBarcode").addEventListener("change", lookupBarcode);
 $("productBarcode").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); $("productName").focus(); }
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  lookupBarcode();
+  $("productName").focus();
 });
+$("productForm").addEventListener("submit", () => setTimeout(() => {
+  autoFilled = false;
+  $("productHint").textContent = `اتحفظ. عندك ${state.products.length} منتج.`;
+  $("productBarcode").focus();
+}, 0));
 document.querySelector('[data-tab="cashier"]').addEventListener("click", () => setTimeout(() => $("cashierQuery").focus(), 50));
 drawCart();
