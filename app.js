@@ -2,11 +2,11 @@
 
 const STORAGE_KEY = "supermarket-system-v1";
 const $ = (id) => document.getElementById(id);
-const money = (n) => `${Number(n || 0).toLocaleString("ar-EG", { maximumFractionDigits: 2 })} ج.م`;
+const money = (n) => `${Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} ج.م`;
 const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 const nowIso = () => new Date().toISOString();
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmtDate = (iso) => new Date(iso).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+const fmtDate = (iso) => new Date(iso).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" });
 const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateString();
 
 function emptyState() {
@@ -71,6 +71,9 @@ function render() {
   $("dashTodayIn").textContent = money(todayIn);
   $("dashTodayOut").textContent = money(todayOut);
   $("dashStock").textContent = money(stockValue);
+  const net = cashBalance() + Number(customerTotal) - Number(supplierTotal);
+  $("dashNet").textContent = money(net);
+  $("dashNetStock").textContent = `ولو حسبنا البضاعة اللي في المحل: ${money(net + Number(stockValue))}`;
 
   renderRecent();
   renderSuppliers();
@@ -493,14 +496,28 @@ function stopScan() {
 $("startScanBtn").addEventListener("click", startScan);
 $("stopScanBtn").addEventListener("click", () => { stopScan(); $("scanStatus").textContent = "الكاميرا وقفت."; });
 
-$("exportBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ exportedAt: nowIso(), app: "supermarket-system", data: state }, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
+$("exportBtn").addEventListener("click", async () => {
+  const json = JSON.stringify({ exportedAt: nowIso(), app: "supermarket-system", data: state }, null, 2);
+  const name = `supermarket-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const file = new File([json], name, { type: "application/json" });
+  // على الآيفون: نافذة المشاركة تسمح بالحفظ في "الملفات" أو الإرسال
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      toast("النسخة الاحتياطية جاهزة");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `supermarket-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = name;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
   toast("نزلت النسخة الاحتياطية");
 });
 
@@ -559,3 +576,19 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 render();
+
+// اطلب من المتصفح يحتفظ بالبيانات ومايمسحهاش لتوفير المساحة
+navigator.storage?.persist?.().catch(() => {});
+
+// يقبل الأرقام العربي والإنجليزي ويحوّلها لأرقام إنجليزي
+document.addEventListener("input", (event) => {
+  const el = event.target;
+  if (!el.matches?.("input[data-num]")) return;
+  const clean = el.value
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٫,،]/g, ".")
+    .replace(/[^0-9.]/g, "")
+    .replace(/(\..*)\./g, "$1");
+  if (clean !== el.value) el.value = clean;
+}, true);

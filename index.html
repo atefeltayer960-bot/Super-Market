@@ -25,8 +25,9 @@
   <main>
     <section id="tab-dashboard" class="tab active">
       <div class="cards">
-        <article class="card danger"><span>علينا للموردين</span><strong id="dashSuppliers">0 ج.م</strong></article>
-        <article class="card warn"><span>مديونيات العملاء لينا</span><strong id="dashCustomers">0 ج.م</strong></article>
+        <article class="card ok" style="grid-column:1/-1"><span>صافي فلوسك (الخزنة + اللي ليك − اللي عليك)</span><strong id="dashNet">0 ج.م</strong><span id="dashNetStock"></span></article>
+        <article class="card danger"><span>عليك (للموردين)</span><strong id="dashSuppliers">0 ج.م</strong></article>
+        <article class="card warn"><span>ليك (عند العملاء)</span><strong id="dashCustomers">0 ج.م</strong></article>
         <article class="card ok"><span>رصيد الخزنة</span><strong id="dashCash">0 ج.م</strong></article>
         <article class="card"><span>داخل النهارده</span><strong id="dashTodayIn">0 ج.م</strong></article>
         <article class="card"><span>طالع النهارده</span><strong id="dashTodayOut">0 ج.م</strong></article>
@@ -58,7 +59,7 @@
           <input type="hidden" id="supplierId">
           <label>اسم المورد<input id="supplierName" required autocomplete="off"></label>
           <label>رقم التليفون<input id="supplierPhone" inputmode="tel" autocomplete="off"></label>
-          <label>المبلغ اللي علينا له دلوقتي (ج.م)<input id="supplierBalance" type="number" min="0" step="0.01" value="0"></label>
+          <label>المبلغ اللي علينا له دلوقتي (ج.م)<input id="supplierBalance" type="text" inputmode="decimal" data-num value="0"></label>
           <div class="actions">
             <button class="btn primary" type="submit">حفظ المورد</button>
             <button class="btn ghost" id="supplierCancel" type="button">إلغاء التعديل</button>
@@ -83,7 +84,7 @@
           <input type="hidden" id="customerId">
           <label>اسم العميل<input id="customerName" required autocomplete="off"></label>
           <label>رقم التليفون<input id="customerPhone" inputmode="tel" autocomplete="off"></label>
-          <label>المديونية اللي عليه دلوقتي (ج.م)<input id="customerBalance" type="number" min="0" step="0.01" value="0"></label>
+          <label>المديونية اللي عليه دلوقتي (ج.م)<input id="customerBalance" type="text" inputmode="decimal" data-num value="0"></label>
           <div class="actions">
             <button class="btn primary" type="submit">حفظ العميل</button>
             <button class="btn ghost" id="customerCancel" type="button">إلغاء التعديل</button>
@@ -108,7 +109,7 @@
           <label>النوع
             <select id="cashType"><option value="in">داخل</option><option value="out">طالع</option></select>
           </label>
-          <label>المبلغ (ج.م)<input id="cashAmount" type="number" min="0.01" step="0.01" required></label>
+          <label>المبلغ (ج.م)<input id="cashAmount" type="text" inputmode="decimal" data-num required></label>
           <label>ملحوظة<input id="cashNote" placeholder="مثال: مصروفات، إيداع، سحب"></label>
           <button class="btn primary" type="submit">تسجيل الحركة</button>
         </form>
@@ -126,9 +127,9 @@
           <input type="hidden" id="productId">
           <label>اسم المنتج<input id="productName" required autocomplete="off"></label>
           <label>الباركود<input id="productBarcode" inputmode="numeric" autocomplete="off"></label>
-          <label>سعر الشراء (ج.م)<input id="productBuy" type="number" min="0" step="0.01" value="0"></label>
-          <label>سعر البيع (ج.م)<input id="productSell" type="number" min="0" step="0.01" value="0"></label>
-          <label>الكمية الموجودة<input id="productQty" type="number" min="0" step="1" value="0"></label>
+          <label>سعر الشراء (ج.م)<input id="productBuy" type="text" inputmode="decimal" data-num value="0"></label>
+          <label>سعر البيع (ج.م)<input id="productSell" type="text" inputmode="decimal" data-num value="0"></label>
+          <label>الكمية الموجودة<input id="productQty" type="text" inputmode="decimal" data-num value="0"></label>
           <div class="actions">
             <button class="btn primary" type="submit">حفظ المنتج</button>
             <button class="btn ghost" id="productCancel" type="button">إلغاء التعديل</button>
@@ -158,7 +159,7 @@
         <p id="scanStatus" class="muted" role="status"></p>
         <form id="cashierForm" class="form">
           <label>الباركود أو اسم المنتج<input id="cashierQuery" required autocomplete="off" placeholder="مثال: 6221001000017 أو سكر"></label>
-          <label>كام قطعة؟<input id="cashierQty" type="number" min="1" step="1" value="1" required></label>
+          <label>كام قطعة؟<input id="cashierQty" type="text" inputmode="decimal" data-num value="1" required></label>
           <label>العملية
             <select id="cashierAction">
               <option value="sell">بيع (خروج من المخزون + داخل خزنة)</option>
@@ -184,7 +185,7 @@
   <dialog id="amountDialog">
     <form method="dialog" id="amountForm" class="form">
       <h2 id="amountTitle">تسجيل مبلغ</h2>
-      <label>المبلغ (ج.م)<input id="amountValue" type="number" min="0.01" step="0.01" required></label>
+      <label>المبلغ (ج.م)<input id="amountValue" type="text" inputmode="decimal" data-num required></label>
       <label>ملحوظة<input id="amountNote" autocomplete="off"></label>
       <label class="check"><input id="amountCash" type="checkbox" checked> تسجيلها في الخزنة كمان</label>
       <div class="actions">
@@ -196,5 +197,6 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script src="desktop.js"></script>
 </body>
 </html>

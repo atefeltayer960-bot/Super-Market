@@ -34,3 +34,9 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,430px);box-shadow
 #toast{position:fixed;inset-inline:16px;bottom:92px;z-index:10;background:#17211e;color:#fff;padding:13px 16px;border-radius:14px;text-align:center;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
 #toast.show{opacity:1;transform:none}
 @media(max-width:560px){main{padding:12px}.card strong{font-size:21px}.bottom-nav button{font-size:12px}.topbar h1{font-size:19px}}
+.bill{width:100%;border-collapse:collapse;margin-top:12px}.bill td,.bill th{padding:10px;border-bottom:1px solid #ddd;text-align:start}
+@media(min-width:900px){
+body{padding-inline-start:200px}
+.bottom-nav{position:fixed!important;inset-block:0!important;inset-inline-start:0!important;inset-inline-end:auto!important;width:200px!important;display:flex!important;flex-direction:column;justify-content:flex-start;gap:8px;padding:16px}
+.bottom-nav button{font-size:18px!important;padding:14px;flex:none}
+}

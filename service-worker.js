@@ -1,11 +1,11 @@
 "use strict";
 
-const CACHE_NAME = "supermarket-system-v1";
+const CACHE_NAME = "supermarket-system-v4";
 const APP_SHELL = [
   ".",
   "index.html",
   "styles.css",
-  "app.js",
+  "app.js", "desktop.js",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png"
